@@ -210,5 +210,6 @@ header{position:relative;z-index:3}
 #demo{width:100vw;height:100dvh;border-radius:0;box-shadow:none}
 #demo>.v4{padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);border-radius:0}
 footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
-#sync-tip span{margin-top:calc(12px + env(safe-area-inset-top))}
-#sync-tip{height:calc(124px + env(safe-area-inset-top))}
+header{margin:8px 0 4px;flex-shrink:0}
+#sync-tip span{margin-top:calc(60px + env(safe-area-inset-top))}
+#sync-tip{height:calc(180px + env(safe-area-inset-top))}

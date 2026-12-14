@@ -56,6 +56,8 @@ window.addEventListener('blur',cancelFinish);
 document.addEventListener('visibilitychange',cancelFinish);
 function render(){
  const home=screen==='home';
+ $('header strong').textContent=home?'Momcozy W1':'Pump Control';
+ $('header button').style.visibility=home?'hidden':'visible';
  $('footer').hidden=home;
  if(home){
   $('#content').innerHTML=`<section class="device">${product}<h2>Wellness 1</h2>Connected · L 100% &nbsp; R 100%<p>${button('control',started?'Return to Pump Control':'Pump Control','','primary')}</p>${button('playlist','♫ &nbsp; '+tracks[track][0]+' · Soundscapes')}</section>`;
