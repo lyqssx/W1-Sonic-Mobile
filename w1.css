@@ -109,7 +109,7 @@ header{position:relative;z-index:3}
 @media(max-width:350px){.heaters span{width:36px}}
 #session button:not(.primary){display:grid;place-items:center}#session .resume-pump{filter:brightness(0) invert(1);transform:translateX(1px)}
 
-.song,.smart{display:flex;align-items:center}
+.song{display:flex;align-items:center}
 .queue{position:relative;display:grid;gap:5px}
 .song{border-radius:18px;transition:transform .15s}
 .song .track{margin:0;min-width:0;padding-right:0;gap:10px}
@@ -117,13 +117,6 @@ header{position:relative;z-index:3}
 .song .selection{flex-shrink:0}
 .song [data-grip]{width:42px;color:#988991;cursor:grab;touch-action:none;align-self:stretch}
 .queue{margin-bottom:18px}
-.smart{justify-content:space-between;text-align:left;border-top:1px solid #eee8eb;padding:16px 10px 0;gap:12px}
-.smart small{line-height:1.4;margin-top:4px}
-.smart button{display:flex;align-items:center;justify-content:flex-end;flex:0 0 56px;min-height:48px}
-.smart span{background:#ded9dc;border-radius:20px;flex:0 0 38px;padding:2px}
-.smart span:before{content:"";display:block;background:white;width:18px;height:18px;border-radius:50%;box-shadow:0 1px 3px #0002}
-.smart [aria-checked=true] span{background:#850025}
-.smart [aria-checked=true] span:before{transform:translateX(16px)}
 @media(max-width:360px){.song .track{gap:6px}.song [data-grip]{width:34px}}
 #disc{
  opacity:.9;
@@ -183,14 +176,8 @@ header{position:relative;z-index:3}
 .wave b:nth-child(4){height:13px;animation-duration:.42s}
 .wave b:last-child{animation-delay:-.22s}
 @keyframes audio-pulse{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
-.suggested{background:#ffffff25;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:500}
-@media(max-width:360px){.sound-sheet .song .track{gap:8px;font-size:14px}.suggested{font-size:10px;padding:3px 6px}.wave{margin-inline:-3px}}
+@media(max-width:360px){.sound-sheet .song .track{gap:8px;font-size:14px}.wave{margin-inline:-3px}}
 
-.sound-sheet .smart{font-weight:550;padding-inline:0;border-color:#fff3;font-size:15px}
-.sound-sheet .smart small{max-width:265px;font-size:12px}
-.sound-sheet .smart span{background:#ffffff44}
-.sound-sheet .smart [aria-checked=true] span{background:white}
-.sound-sheet .smart [aria-checked=true] span:before{background:#352733}
 @media(max-height:800px){
  .now{margin:4px 0 12px}.transport{margin:14px 0 16px}.transport .play-key{height:68px;width:68px}
  .gain{padding-bottom:6px}.sound-sheet h3{margin:14px 0 6px}.sound-sheet .track{padding-block:3px}

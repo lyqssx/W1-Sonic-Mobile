@@ -39,8 +39,8 @@ function beginFinish(e){
  btn.classList.add('finishing');
  holdTimer=setTimeout(()=>{
   cancelFinish();
-  try{localStorage.setItem(sessionMusicKey,musicEnabled?'on':'off')}catch{}
-  started=false;rememberChoice();silence();playing=false;
+  started=false;silence();playing=false;
+  manualChoice=false;track=order[0];
   pumps.forEach(q=>Object.assign(q,{seconds:0,on:false,heat:0,heating:false}));
   render();
  },900);
@@ -82,47 +82,21 @@ function render(){
  player();
 }
 function art(i){return '<em class="cover c'+i+'"></em>'}
-const sessionMusicKey='w1.musicAtFinish';
-let musicEnabled=true;
-try{musicEnabled=localStorage.getItem(sessionMusicKey)!=='off'}catch{}
+let musicEnabled=true, manualChoice=false;
 const preferenceKey='w1.soundscapes.v1';
-let order=[0,1,2], smart=false, historyByPeriod={};
-let manualChoice=false, heardChoice=null;
-try{
- const saved=JSON.parse(localStorage.getItem(preferenceKey));
- if(saved?.order?.slice().sort().join() === '0,1,2'){
-  ({order,smart,historyByPeriod}=saved);
- }
-}catch{}
+let order=[0,1,2];
 function saveMusic(){
- try{localStorage.setItem(preferenceKey,JSON.stringify({order,smart,historyByPeriod}))}catch{}
+ try{localStorage.setItem(preferenceKey,JSON.stringify({order}))}catch{}
 }
-function period(){
- const h=new Date().getHours();
- return h<5?'Night':h<12?'Morning':h<18?'Afternoon':h<22?'Evening':'Night';
-}
-function preferred(){
- const recent=historyByPeriod[period()]||[];
- if(smart){
-  const counts=tracks.map((_,i)=>recent.filter(n=>n===i).length);
-  const best=Math.max(...counts);
-  if(best>=2)return recent.find(i=>counts[i]===best);
- }
- return order[0];
-}
-function rememberChoice(){
- if(smart && heardChoice){
-  const {slot,id}=heardChoice;
-  historyByPeriod[slot]=[id,...(historyByPeriod[slot]||[])].slice(0,8);
-  saveMusic();
- }
- heardChoice=null;
- manualChoice=false;
- track=preferred();
-}
-track=preferred();
+try{
+ localStorage.removeItem('w1.musicAtFinish');
+ const saved=JSON.parse(localStorage.getItem(preferenceKey));
+ if(saved?.order?.slice().sort().join() === '0,1,2')order=saved.order;
+ if(saved)saveMusic(); // Keep only explicit playlist order from older versions.
+}catch{}
+track=order[0];
 function updateList(){
- if(!started&&!manualChoice&&!previewing)track=preferred();
+ if(!started&&!manualChoice&&!previewing)track=order[0];
  saveMusic();
  if(screen==='home')render();else player();
  if(panel==='playlist')show('playlist');
@@ -186,9 +160,8 @@ function playlistBody(){
  <div class="queue">${order.map(i=>`
  <div class="song ${i===track?'current':''}">
  <button class="track" data-action="track:${i}" aria-pressed="${i===track}">
- ${art(i)}${playing&&!loadingAudio&&i===track?'<span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>':''}${tracks[i][0]}${smart&&i===preferred()?'<span class="suggested">Suggested</span>':''}</button>
- <button data-grip="${i}" aria-label="Reorder ${tracks[i][0]} with up or down arrows">${icon('AudioGripVertical',24)}</button></div>`).join('')}</div>`}
- <div class="smart"><div>Auto-Select Suggested Soundscape<small>Start with a track suggested for this time of day based on your listening habits.</small></div><button role="switch" aria-label="Auto-Select Suggested Soundscape" aria-checked="${smart}" data-action="smart"><span></span></button></div>`;
+ ${art(i)}${playing&&!loadingAudio&&i===track?'<span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>':''}${tracks[i][0]}</button>
+ <button data-grip="${i}" aria-label="Reorder ${tracks[i][0]} with up or down arrows">${icon('AudioGripVertical',24)}</button></div>`).join('')}</div>`}`;
 }
 let previewing=false;
 function syncMusic(){
@@ -196,9 +169,7 @@ function syncMusic(){
  if(!audible){
   if(playing)pauseSound();
  }else if(!playing || voice.index!==track){
-  const newTrack=voice?.index!==track;
   playSound(track);
-  if(!previewing && smart && manualChoice && (newTrack||!heardChoice))heardChoice={slot:period(),id:track};
  }
 }
 function player(){
@@ -275,7 +246,6 @@ document.addEventListener('click',e=>{
   show('playlist');
   return;
  }
- if(key==='smart'){smart=!smart;heardChoice=null;updateList();return}
  if(['music','track','previous','next'].includes(key)){
   if(key==='music'){
    if(started)musicEnabled=!musicEnabled;
@@ -284,7 +254,6 @@ document.addEventListener('click',e=>{
   else{
    track=key==='track'?i:order[(order.indexOf(track)+(key==='next'?1:-1)+order.length)%order.length];
    manualChoice=true;
-   if(!previewing&&smart&&playing)heardChoice={slot:period(),id:track};
   }
   syncMusic();
   player();
@@ -313,7 +282,7 @@ document.addEventListener('click',e=>{
    break;
   case 'setTemp':p.temp=Number(val);break;
   case 'setDuration':duration=i;pumps.forEach(q=>{if(q.heat)q.heat=i*60});break;
-  case 'start':if(!manualChoice)track=preferred();started=true;pumps.forEach(q=>q.on=true);break;
+  case 'start':musicEnabled=true;if(!manualChoice)track=order[0];started=true;pumps.forEach(q=>q.on=true);break;
   case 'toggle':{
    const resume=!pumps.some(q=>q.on);
    pumps.forEach(q=>{
@@ -383,7 +352,6 @@ document.addEventListener('input',({target:el})=>{
 document.addEventListener('change',e=>{if(e.target.dataset.axis==='2')centerBoth(e.target)});
 let last=Date.now();
 setInterval(()=>{
- if(!previewing&&!started&&!manualChoice&&track!==preferred())updateList();
  const delta=Math.floor((Date.now()-last)/1000);
  if(delta<=0)return;
  last+=delta*1000;
