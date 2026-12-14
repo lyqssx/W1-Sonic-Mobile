@@ -207,9 +207,12 @@ header{position:relative;z-index:3}
  .sound-sheet .track{padding-block:4px}
  .transport{margin:16px 0 18px}
 }
-#demo{width:100vw;height:100dvh;border-radius:0;box-shadow:none}
+#demo{border-radius:0;box-shadow:none}
 #demo>.v4{padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);border-radius:0}
 footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 header{margin:8px 0 4px;flex-shrink:0}
 #sync-tip span{margin-top:calc(60px + env(safe-area-inset-top))}
 #sync-tip{height:calc(180px + env(safe-area-inset-top))}
+@media (min-width:601px){
+ #demo{width:402px;height:min(874px,calc(100dvh - 32px));box-shadow:0 12px 42px #3926301c}
+}
