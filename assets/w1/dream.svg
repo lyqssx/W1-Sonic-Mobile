@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+ <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#5860aa"/><stop offset=".75" stop-color="#bdedf1"/></linearGradient>
+ <rect width="48" height="48" fill="url(#sky)"/><path d="M-2 24 Q22 20 35 5 Q40 0 55 1 L55 12 Q28 18 25 23 T-2 36" fill="white" opacity=".23"/>
+ <g fill="#5363ac"><path opacity=".28" d="M0 22Q9 20 23 27T48 25V48H0Z"/>
+ <path opacity=".48" d="M0 36C16 36 30 21 48 24V48H0Z"/>
+ <path opacity=".78" d="M0 31C15 27 29 47 48 33V48H0Z"/></g></svg>
