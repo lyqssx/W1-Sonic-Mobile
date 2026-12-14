@@ -21,10 +21,11 @@ function requestPlayback(){
 function audioPath(index){return 'music/'+tracks[index][0].replace(' ','-')+'.mp3'}
 async function playNative(index,id){
  try{
-  nativePlayer??=new Audio();
+  nativePlayer??=document.getElementById("sound-output");
+  nativePlayer.muted=false;
   nativePlayer.loop=true;
-  nativePlayer.volume=volume;
-  if(nativePlayer.dataset.track!==String(index)){
+  try{nativePlayer.volume=volume}catch{}
+  if(nativePlayer.error||nativePlayer.dataset.track!==String(index)){
    nativePlayer.src=audioPath(index);
    nativePlayer.dataset.track=index;
   }
@@ -90,8 +91,8 @@ async function playSound(index){
  track=index;
  playing=true;
  playbackFailed=false;
- const mediaSession=requestPlayback();
- if(nativePlayer||(appleMobile&&!mediaSession))return playNative(index,id);
+ requestPlayback();
+ if(appleMobile||nativePlayer)return playNative(index,id);
  try{
   if(!audio){
    audio=new AudioContext();

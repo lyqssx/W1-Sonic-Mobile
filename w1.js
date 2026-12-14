@@ -358,7 +358,12 @@ document.addEventListener('input',({target:el})=>{
   volume=v;
   el.style.setProperty('--gain',Math.round(v*100)+'%');
   el.nextElementSibling.textContent=Math.round(v*100)+'%';
-  if(nativePlayer)nativePlayer.volume=v;
+  if(nativePlayer){
+   try{nativePlayer.volume=v}catch{}
+   if(Math.abs(nativePlayer.volume-v)>.01){
+    el.closest('label').textContent='Use the volume buttons on your device.';
+   }
+  }
   if(master)master.gain.setTargetAtTime(v,audio.currentTime,.03);
   return;
  }
