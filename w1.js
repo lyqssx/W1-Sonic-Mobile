@@ -308,9 +308,10 @@ document.addEventListener('click',e=>{
    break;
   case 'setTemp':p.temp=Number(val);break;
   case 'setDuration':duration=i;pumps.forEach(q=>{if(q.heat)q.heat=i*60});break;
-  case 'start':if(!manualChoice)track=preferred();started=true;pumps.forEach(q=>q.on=true);break;
+  case 'start':musicEnabled=true;if(!manualChoice)track=preferred();started=true;pumps.forEach(q=>q.on=true);break;
   case 'toggle':{
    const resume=!pumps.some(q=>q.on);
+   if(resume)musicEnabled=true;
    pumps.forEach(q=>{
     q.on=resume;
     if(q.heat>0)q.heating=resume;
