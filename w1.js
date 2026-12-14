@@ -39,6 +39,7 @@ function beginFinish(e){
  btn.classList.add('finishing');
  holdTimer=setTimeout(()=>{
   cancelFinish();
+  try{localStorage.setItem(sessionMusicKey,musicEnabled?'on':'off')}catch{}
   started=false;rememberChoice();silence();playing=false;
   pumps.forEach(q=>Object.assign(q,{seconds:0,on:false,heat:0,heating:false}));
   render();
@@ -81,7 +82,9 @@ function render(){
  player();
 }
 function art(i){return '<em class="cover c'+i+'"></em>'}
+const sessionMusicKey='w1.musicAtFinish';
 let musicEnabled=true;
+try{musicEnabled=localStorage.getItem(sessionMusicKey)!=='off'}catch{}
 const preferenceKey='w1.soundscapes.v1';
 let order=[0,1,2], smart=false, historyByPeriod={};
 let manualChoice=false, heardChoice=null;
@@ -310,7 +313,7 @@ document.addEventListener('click',e=>{
    break;
   case 'setTemp':p.temp=Number(val);break;
   case 'setDuration':duration=i;pumps.forEach(q=>{if(q.heat)q.heat=i*60});break;
-  case 'start':musicEnabled=true;if(!manualChoice)track=preferred();started=true;pumps.forEach(q=>q.on=true);break;
+  case 'start':if(!manualChoice)track=preferred();started=true;pumps.forEach(q=>q.on=true);break;
   case 'toggle':{
    const resume=!pumps.some(q=>q.on);
    pumps.forEach(q=>{
