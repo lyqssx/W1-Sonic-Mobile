@@ -166,7 +166,7 @@ document.addEventListener('pointerdown',e=>{
 let onlineLibrary=false;
 function playlistBody(){
  const percent=Math.round(volume*100);
- const status=playbackFailed?'Tap play to retry':playing?'Now playing':voice?.index===track?'Paused':'Ready to play';
+ const status=playbackFailed?failureMessage:loadingAudio?'Loading…':playing?'Now playing':voice?.index===track?'Paused':'Ready to play';
  return `<button class="handle" data-action="close" aria-label="Close player"></button>
  <div class="now"><h2>${tracks[track][0]}</h2><small>${status}</small></div>
  <div class="transport">
@@ -183,7 +183,7 @@ function playlistBody(){
  <div class="queue">${order.map(i=>`
  <div class="song ${i===track?'current':''}">
  <button class="track" data-action="track:${i}" aria-pressed="${i===track}">
- ${art(i)}${playing&&i===track?'<span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>':''}${tracks[i][0]}${smart&&i===preferred()?'<span class="suggested">Suggested</span>':''}</button>
+ ${art(i)}${playing&&!loadingAudio&&i===track?'<span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>':''}${tracks[i][0]}${smart&&i===preferred()?'<span class="suggested">Suggested</span>':''}</button>
  <button data-grip="${i}" aria-label="Reorder ${tracks[i][0]} with up or down arrows">${icon('AudioGripVertical',24)}</button></div>`).join('')}</div>`}
  <div class="smart"><div>Auto-Select Suggested Soundscape<small>Start with a track suggested for this time of day based on your listening habits.</small></div><button role="switch" aria-label="Auto-Select Suggested Soundscape" aria-checked="${smart}" data-action="smart"><span></span></button></div>`;
 }
@@ -204,7 +204,7 @@ function player(){
  const record=dock.firstElementChild;
  record.setAttribute('aria-label',tracks[track][0]+', '+(playing?'Playing':musicEnabled?'Paused':'Music off'));
  record.setAttribute('aria-haspopup','dialog');
- record.classList.toggle('spinning',playing);
+ record.classList.toggle('spinning',playing&&!loadingAudio);
  record.firstElementChild.className='cover c'+track;
 }
 function show(kind,side){

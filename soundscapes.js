@@ -19,28 +19,60 @@ function requestPlayback(){
  return false;
 }
 function audioPath(index){return 'music/'+tracks[index][0].replace(' ','-')+'.mp3'}
+const embeddedTracks=JSON.parse(document.getElementById('audio-bundle').textContent);
+const urls=new Map();
+function localAudio(index){
+ if(!urls.has(index)){
+  const data=atob(embeddedTracks[index]);
+  const bytes=new Uint8Array(data.length);
+  for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
+  urls.set(index,URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));
+ }
+ return urls.get(index);
+}
+let loadingAudio=false, failureMessage='', watchdog;
+function updatePlayback(){
+ player();
+ if(panel==='playlist')show('playlist');
+}
+function playbackError(id,error){
+ if(id!==requestId)return;
+ pauseSound();
+ playbackFailed=true;
+ failureMessage=error.name==='NotAllowedError'?'Playback blocked. Tap play to retry.':
+  error.name==='TimeoutError'?'Audio stalled. Tap play to retry.':'Audio unavailable. Tap play to retry.';
+ previewing=false;
+ musicEnabled=false;
+ updatePlayback();
+ if(!panel)show('playlist');
+ console.error(error);
+}
 async function playNative(index,id){
  try{
-  nativePlayer??=document.getElementById("sound-output");
+  nativePlayer??=document.getElementById('sound-output');
   nativePlayer.muted=false;
   nativePlayer.loop=true;
   try{nativePlayer.volume=volume}catch{}
-  if(nativePlayer.error||nativePlayer.dataset.track!==String(index)){
-   nativePlayer.src=audioPath(index);
+  const retry=!!nativePlayer.error;
+  if(retry||nativePlayer.dataset.track!==String(index)){
+   nativePlayer.src=retry?audioPath(index):localAudio(index);
    nativePlayer.dataset.track=index;
+   nativePlayer.load();
   }
   voice={index};
+  loadingAudio=true;
+  const from=nativePlayer.currentTime;
+  clearTimeout(watchdog);
+  watchdog=setTimeout(()=>playbackError(id,{name:'TimeoutError'}),8000);
+  nativePlayer.ontimeupdate=()=>{
+   if(id!==requestId||!loadingAudio||nativePlayer.paused||nativePlayer.currentTime===from)return;
+   clearTimeout(watchdog);
+   loadingAudio=false;
+   updatePlayback();
+  };
+  nativePlayer.onerror=()=>playbackError(id,nativePlayer.error||{name:'MediaError'});
   await nativePlayer.play();
- }catch(error){
-  if(id!==requestId)return;
-  pauseSound();
-  playbackFailed=true;
-  previewing=false;
-  musicEnabled=false;
-  player();
-  if(panel==='playlist')show('playlist');
-  console.error(error);
- }
+ }catch(error){playbackError(id,error)}
 }
 function loadLoop(index){
  if(!buffers.has(index)){
@@ -67,6 +99,8 @@ function loadLoop(index){
  return buffers.get(index);
 }
 function pauseSound(){
+ clearTimeout(watchdog);
+ loadingAudio=false;
  requestId++;
  playing=false;
  nativePlayer?.pause();
