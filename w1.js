@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s);
 const icon=(name,size=22)=>`<img width="${size}" height="${size}" src="assets/w1/img${name}.svg" alt="">`;
+const chevron='<img class="chevron-right" src="assets/w1/chevron-right.svg" alt="">';
 const button=(action,body,label='',cls='')=>`<button class="${cls}" data-action="${action}" ${label?'aria-label="'+label+'"':''}>${body}</button>`;
 const clock=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':');
 const heatLabel=seconds=>seconds>0?Math.ceil(seconds/60)+' min':'';
@@ -65,13 +66,13 @@ function render(){
  }
  $('#content').innerHTML=`<section>
  <div class="devices">${pump(pumps[0],0)}${button('sync',icon(sync?'Sync':'Frame1',20)+'<span>Sync</span>','Sync pumps',sync?'linked':'')}${pump(pumps[1],1)}</div>
- ${button('manual','<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="6" height="6" rx="2"/><rect x="1" y="11" width="6" height="6" rx="2"/><rect x="10" y="11" width="6" height="6" rx="2"/><path d="M13 1l4 4-4 4-4-4Z"/></svg>'+'Manual <i>›</i>','','row')}
- <div class="modes ${sync?'synced':''}">${modes.map((m,k)=>button('mode:'+k,icon(['Frame2147241391','Group2147240714',''][k],22)+m + (!sync&&pumps[selected].mode===k?'<sup class="'+pumps[selected].side+'">'+pumps[selected].side+'</sup>':''),m,pumps[selected].mode===k?'active':'')).join('')}</div></section>
+ ${button('manual','<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="6" height="6" rx="2"/><rect x="1" y="11" width="6" height="6" rx="2"/><rect x="10" y="11" width="6" height="6" rx="2"/><path d="M13 1l4 4-4 4-4-4Z"/></svg>'+'Manual <span>more</span>'+chevron,'','row')}
+ <div class="modes ${sync?'synced':''}">${modes.map((m,k)=>button('mode:'+k,(k===1?'<span class="drop-icon"><img src="assets/w1/expression.svg" alt=""></span>':icon(k===0?'Frame2147241391':'',22))+m + (!sync&&pumps[selected].mode===k?'<sup class="'+pumps[selected].side+'">'+pumps[selected].side+'</sup>':''),m,pumps[selected].mode===k?'active':'')).join('')}</div></section>
  <section><div class="row">${icon('Gauge',19)}Level <span>0~9</span></div>
  <div class="axes">${slider(0)+slider(2)+slider(1)}</div></section>
  <section><div class="row">${icon('Heater',20)}Heating</div>
  <div class="heaters">${pair((p,i)=>`<div>${button('heat:'+i,icon('Heater1')+'<span id="heat'+i+'" style="--remaining:'+p.heat/(duration*60)*100+'%">'+heatLabel(p.heat)+'</span>'+(p.heating?'ON':p.heat?'Resume':'OFF'),'Toggle heating '+p.side,p.heating?'hot':p.heat?'paused':'off')}${button('temp:'+i,p.temp+'°C','Temperature '+p.side)}</div>`)}</div>
- ${button('duration','Duration Setting <span>'+duration+' min</span><i>›</i>','','row heat-duration')}</section>`;
+ ${button('duration','Duration Setting <span>'+duration+' min</span>'+chevron,'','row heat-duration')}</section>`;
  const running=pumps.some(q=>q.on);
  const resume='<img class="resume-pump" src="assets/figma-home-r7/dock-play.svg" width="24" height="24" alt="">';
  if(!holdTimer)$('#session').innerHTML=started
@@ -229,7 +230,7 @@ function show(kind,side){
   return;
  }else if(kind==='settings'){
   title='W1 Settings';
-  body='<p>Wellness 1 · Connected</p>'+button('duration','Heating duration · '+duration+' min ›')+button('playlist','Soundscapes ›');
+  body='<p>Wellness 1 · Connected</p>'+button('duration','Heating duration · '+duration+' min '+chevron)+button('playlist','Soundscapes '+chevron);
  }else if(kind==='manual'){
   title='Manual';
   body='<p>Turn off Sync to set a different pumping mode for each side. Sync applies the selected mode to both pumps. Adjust levels separately or use Both.</p>'+pair((p,i)=>button('select:'+i,p.side+' · '+modes[p.mode]+' · Level '+p.level));
