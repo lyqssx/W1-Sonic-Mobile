@@ -166,7 +166,7 @@ document.addEventListener('pointerdown',e=>{
 let onlineLibrary=false;
 function playlistBody(){
  const percent=Math.round(volume*100);
- const status=playing?'Now playing':voice?.index===track?'Paused':'Ready to play';
+ const status=playbackFailed?'Tap play to retry':playing?'Now playing':voice?.index===track?'Paused':'Ready to play';
  return `<button class="handle" data-action="close" aria-label="Close player"></button>
  <div class="now"><h2>${tracks[track][0]}</h2><small>${status}</small></div>
  <div class="transport">
@@ -358,6 +358,7 @@ document.addEventListener('input',({target:el})=>{
   volume=v;
   el.style.setProperty('--gain',Math.round(v*100)+'%');
   el.nextElementSibling.textContent=Math.round(v*100)+'%';
+  if(nativePlayer)nativePlayer.volume=v;
   if(master)master.gain.setTargetAtTime(v,audio.currentTime,.03);
   return;
  }

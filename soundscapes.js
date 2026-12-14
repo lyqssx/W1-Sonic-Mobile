@@ -6,10 +6,44 @@ const tracks = [
 ];
 let audio, master, voice, playing=false, track=0, volume=.42;
 const buffers=new Map();
-let requestId=0;
+let requestId=0, nativePlayer=null, playbackFailed=false;
+const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+ (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function requestPlayback(){
+ try{
+  if(navigator.audioSession){
+   navigator.audioSession.type='playback';
+   return navigator.audioSession.type==='playback';
+  }
+ }catch(error){console.warn(error)}
+ return false;
+}
+function audioPath(index){return 'music/'+tracks[index][0].replace(' ','-')+'.mp3'}
+async function playNative(index,id){
+ try{
+  nativePlayer??=new Audio();
+  nativePlayer.loop=true;
+  nativePlayer.volume=volume;
+  if(nativePlayer.dataset.track!==String(index)){
+   nativePlayer.src=audioPath(index);
+   nativePlayer.dataset.track=index;
+  }
+  voice={index};
+  await nativePlayer.play();
+ }catch(error){
+  if(id!==requestId)return;
+  pauseSound();
+  playbackFailed=true;
+  previewing=false;
+  musicEnabled=false;
+  player();
+  if(panel==='playlist')show('playlist');
+  console.error(error);
+ }
+}
 function loadLoop(index){
  if(!buffers.has(index)){
-  const path='music/'+tracks[index][0].replace(' ','-')+'.mp3';
+  const path=audioPath(index);
   buffers.set(index,fetch(path).then(response=>{
    if(!response.ok)throw Error('Audio unavailable: '+response.status);
    return response.arrayBuffer();
@@ -34,15 +68,20 @@ function loadLoop(index){
 function pauseSound(){
  requestId++;
  playing=false;
- if(audio)audio.suspend();
+ nativePlayer?.pause();
+ if(audio)audio.suspend().catch(console.warn);
 }
 function silence(){
  pauseSound();
  voice?.source?.stop();
+ if(nativePlayer)nativePlayer.currentTime=0;
  voice=null;
 }
 function wakeAudio(){
- if(playing&&audio&&audio.state!=='running')audio.resume().catch(console.error);
+ if(!playing)return;
+ requestPlayback();
+ if(nativePlayer){if(nativePlayer.paused)playNative(track,requestId);return}
+ if(audio&&audio.state!=='running')audio.resume().catch(console.error);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudio()});
 window.addEventListener('pageshow',wakeAudio);
@@ -50,6 +89,9 @@ async function playSound(index){
  const id=++requestId;
  track=index;
  playing=true;
+ playbackFailed=false;
+ const mediaSession=requestPlayback();
+ if(nativePlayer||(appleMobile&&!mediaSession))return playNative(index,id);
  try{
   if(!audio){
    audio=new AudioContext();
@@ -60,6 +102,10 @@ async function playSound(index){
   master.gain.value=volume;
   if(voice?.index!==index)voice={index,source:voice?.source};
   const ready=audio.resume();
+  const timer=setTimeout(()=>{
+   if(id===requestId && audio.state!=='running')useNative(index,id);
+  },2200);
+  ready.then(()=>clearTimeout(timer),()=>clearTimeout(timer));
   const [buffer]=await Promise.all([loadLoop(index),ready]);
   if(id!==requestId)return;
   if(voice.source?.buffer===buffer)return;
@@ -72,9 +118,14 @@ async function playSound(index){
   voice={index,source};
  }catch(error){
   if(id!==requestId)return;
-  silence();
-  player();
-  if(panel==='playlist')show('playlist');
-  console.error(error);
+  console.warn(error);
+  useNative(index,id);
  }
+}
+
+function useNative(index,id){
+ if(requestId!==id)return;
+ voice?.source?.stop();
+ if(audio)audio.suspend().catch(console.warn);
+ playNative(index,++requestId);
 }
