@@ -189,7 +189,7 @@ function playlistBody(){
 }
 let previewing=false;
 function syncMusic(){
- const audible=previewing || (musicEnabled && started && pumps.some(p=>p.on));
+ const audible=previewing || (musicEnabled && started);
  if(!audible){
   if(playing)pauseSound();
  }else if(!playing || voice.index!==track){
@@ -275,7 +275,7 @@ document.addEventListener('click',e=>{
  if(key==='smart'){smart=!smart;heardChoice=null;updateList();return}
  if(['music','track','previous','next'].includes(key)){
   if(key==='music'){
-   if(started&&pumps.some(q=>q.on))musicEnabled=!musicEnabled;
+   if(started)musicEnabled=!musicEnabled;
    else previewing=!previewing;
   }
   else{
@@ -313,7 +313,6 @@ document.addEventListener('click',e=>{
   case 'start':musicEnabled=true;if(!manualChoice)track=preferred();started=true;pumps.forEach(q=>q.on=true);break;
   case 'toggle':{
    const resume=!pumps.some(q=>q.on);
-   if(resume)musicEnabled=true;
    pumps.forEach(q=>{
     q.on=resume;
     if(q.heat>0)q.heating=resume;
