@@ -7,8 +7,7 @@ function recording(index){
  const name=modes[mode];
  if(!(name==='Expression' && (level===1 || level===6)) &&
     !(name==='Stimulation' && level===12))return null;
- const suffix=index===1 && level===12?'-pump':'';
- return tracks[index]+'-'+level+suffix+'.mp3';
+ return tracks[index]+'-'+level+'.mp3';
 }
 let audio, master, voice, playing=false, track=0, volume=.42;
 const buffers=new Map();
