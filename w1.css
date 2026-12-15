@@ -224,3 +224,5 @@ header strong{font-weight:500;letter-spacing:.2px}
    radial-gradient(ellipse 92% 190px at 50% calc(env(safe-area-inset-top,0px) + 64px),#f5ebe1,transparent),#f9f7f5;
  }
 }
+
+.sound-sheet .play-key:disabled{opacity:.45;cursor:default}

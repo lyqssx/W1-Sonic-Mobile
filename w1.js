@@ -5,7 +5,7 @@ const button=(action,body,label='',cls='')=>`<button class="${cls}" data-action=
 const clock=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':');
 const heatLabel=seconds=>seconds>0?Math.ceil(seconds/60)+' min':'';
 const modes=['Stimulation','Expression','Mixed'];
-const pumps=['L','R'].map((side,i)=>({side,level:5+i,mode:1,temp:38-i*2,heat:0,heating:false,seconds:0,on:false}));
+const pumps=['L','R'].map((side,i)=>({side,level:6,mode:1,temp:38-i*2,heat:0,heating:false,seconds:0,on:false}));
 let selected=0,sync=true,duration=20,started=false,screen='control',panel='';
 const pair=fn=>pumps.map(fn).join('');
 const targets=()=>sync?pumps:[pumps[selected]];
@@ -168,7 +168,8 @@ document.addEventListener('pointerdown',e=>{
 let onlineLibrary=false;
 function playlistBody(){
  const percent=Math.round(volume*100);
- const status=playbackFailed?failureMessage:loadingAudio?'Loading…':playing?'Now playing':voice?.index===track?'Paused':'Ready to play';
+ const available=!!recording(track);
+ const status=!available?'No soundscape for these settings':playbackFailed?failureMessage:loadingAudio?'Loading…':playing?'Now playing':voice?.index===track?'Paused':'Ready to play';
  return `<button class="handle" data-action="close" aria-label="Close player"></button>
  <div class="now"><h2>${tracks[track]}</h2><small>${status}</small></div>
  <div class="transport">
@@ -191,10 +192,15 @@ function playlistBody(){
 }
 let previewing=false;
 function syncMusic(){
+ const file=recording(track);
+ if(!file){
+  if(playing || voice)silence();
+  return;
+ }
  const audible=previewing || (musicEnabled && started);
  if(!audible){
   if(playing)pauseSound();
- }else if(!playing || voice?.file!==recording(track)){
+ }else if(!playing || voice?.file!==file){
   const newTrack=voice?.index!==track;
   playSound(track);
   if(!previewing && smart && manualChoice && (newTrack||!heardChoice))heardChoice={slot:period(),id:track};
@@ -221,6 +227,7 @@ function show(kind,side){
   sheet.dataset.cover=track;
   const scroll=sheet.querySelector(".sound-body")?.scrollTop||0;
   sheet.innerHTML='<div class="sound-body">'+playlistBody()+"</div>";
+  sheet.querySelector('.play-key').disabled=!recording(track);
   sheet.firstElementChild.scrollTop=scroll;
   const handle=sheet.querySelector('.handle');
   handle.onpointerdown=e=>{
@@ -277,6 +284,7 @@ document.addEventListener('click',e=>{
  if(key==='smart'){smart=!smart;heardChoice=null;updateList();return}
  if(['music','track','previous','next'].includes(key)){
   if(key==='music'){
+   if(!recording(track))return;
    if(started)musicEnabled=!musicEnabled;
    else previewing=!previewing;
   }
@@ -350,7 +358,6 @@ document.addEventListener('pointerdown',e=>{
  el.addEventListener('lostpointercapture',()=>{
   el.removeEventListener('pointermove',move);
   centerBoth(el);
-  matchRecording();
  },{once:true});
  move(e);
 });
@@ -379,12 +386,12 @@ document.addEventListener('input',({target:el})=>{
   const range=$('[data-axis="'+j+'"]'),knob=range.previousElementSibling;
   range.value=p.level;knob.textContent=p.level;knob.style.bottom=levelPosition(p.level)+'%';
  });
-
+ syncMusic();
+ player();
 });
 document.addEventListener('change',({target:el})=>{
  if(!el.matches('input[data-axis]'))return;
  if(el.dataset.axis==='2')centerBoth(el);
- matchRecording();
 });
 let last=Date.now();
 setInterval(()=>{

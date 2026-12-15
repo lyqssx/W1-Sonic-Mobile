@@ -1,15 +1,14 @@
 const tracks = ['Morning','Afternoon','Evening'];
-// Keep the current recording until both pumps settle on a recorded level.
-let recordingLevel=6;
+// Each recording belongs to one mode and level, shared by both pumps.
 function recording(index){
- const suffix=index===1 && recordingLevel===12?'-pump':'';
- return tracks[index]+'-'+recordingLevel+suffix+'.mp3';
-}
-function matchRecording(){
- const level=pumps[0].level;
- if(level!==pumps[1].level || ![1,6,12].includes(level) || level===recordingLevel)return;
- recordingLevel=level;
- if(playing)playSound(track);
+ const [left,right]=pumps;
+ const {mode,level}=left;
+ if(mode!==right.mode || level!==right.level)return null;
+ const name=modes[mode];
+ if(!(name==='Expression' && (level===1 || level===6)) &&
+    !(name==='Stimulation' && level===12))return null;
+ const suffix=index===1 && level===12?'-pump':'';
+ return tracks[index]+'-'+level+suffix+'.mp3';
 }
 let audio, master, voice, playing=false, track=0, volume=.42;
 const buffers=new Map();
