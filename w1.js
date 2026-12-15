@@ -13,12 +13,13 @@ const product='<img class="product" src="assets/w1/imgStrokedImage.png" alt="W1"
 function pump(p,i){
  return button('select:'+i,`${product}<b>${p.side} <small>100</small></b><span id="time${i}">${clock(p.seconds)}</span>`, 'Select '+p.side,'pump '+(!sync&&selected===i?'chosen':''));
 }
+const levelPosition=level=>(level-1)/11*100;
 function slider(i){
  const both=i===2,p=pumps[i],v=both?0:p.level;
  return `<div class="axis ${both?'both':''}"><span>${both?icon('IconLink',14)+' Both':p.side}</span>
  <div class="rail"><div class="ticks"></div>
- <div class="knob" style="bottom:${both?50:v/9*100}%">${both?icon('Setting07StrokeRounded1',18):v}</div>
- <input type="range" aria-label="${both?'Adjust both':p.side+' level'}" min="${both?-3:0}" max="${both?3:9}" value="${v}" data-axis="${i}"></div></div>`;
+ <div class="knob" style="bottom:${both?50:levelPosition(v)}%">${both?icon('Setting07StrokeRounded1',18):v}</div>
+ <input type="range" aria-label="${both?'Adjust both':p.side+' level'}" min="${both?-3:1}" max="${both?3:12}" value="${v}" data-axis="${i}"></div></div>`;
 }
 const sessionBar=$('#session');
 let holdTimer;
@@ -61,14 +62,14 @@ function render(){
  $('header button').style.visibility=home?'hidden':'visible';
  $('footer').hidden=home;
  if(home){
-  $('#content').innerHTML=`<section class="device">${product}<h2>Wellness 1</h2>Connected · L 100% &nbsp; R 100%<p>${button('control',started?'Return to Pump Control':'Pump Control','','primary')}</p>${button('playlist','♫ &nbsp; '+tracks[track][0]+' · Soundscapes')}</section>`;
+  $('#content').innerHTML=`<section class="device">${product}<h2>Wellness 1</h2>Connected · L 100% &nbsp; R 100%<p>${button('control',started?'Return to Pump Control':'Pump Control','','primary')}</p>${button('playlist','♫ &nbsp; '+tracks[track]+' · Soundscapes')}</section>`;
   return;
  }
  $('#content').innerHTML=`<section>
  <div class="devices">${pump(pumps[0],0)}${button('sync',icon(sync?'Sync':'Frame1',20)+'<span>Sync</span>','Sync pumps',sync?'linked':'')}${pump(pumps[1],1)}</div>
  ${button('manual','<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="6" height="6" rx="2"/><rect x="1" y="11" width="6" height="6" rx="2"/><rect x="10" y="11" width="6" height="6" rx="2"/><path d="M13 1l4 4-4 4-4-4Z"/></svg>'+'Manual <span>more</span>'+chevron,'','row')}
  <div class="modes ${sync?'synced':''}">${modes.map((m,k)=>button('mode:'+k,(k===1?'<span class="drop-icon"><img src="assets/w1/expression.svg" alt=""></span>':icon(k===0?'Frame2147241391':'',22))+m + (!sync&&pumps[selected].mode===k?'<sup class="'+pumps[selected].side+'">'+pumps[selected].side+'</sup>':''),m,pumps[selected].mode===k?'active':'')).join('')}</div></section>
- <section><div class="row">${icon('Gauge',19)}Level <span>0~9</span></div>
+ <section><div class="row">${icon('Gauge',19)}Level <span>1~12</span></div>
  <div class="axes">${slider(0)+slider(2)+slider(1)}</div></section>
  <section><div class="row">${icon('Heater',20)}Heating</div>
  <div class="heaters">${pair((p,i)=>`<div>${button('heat:'+i,icon('Heater1')+'<span id="heat'+i+'" style="--remaining:'+p.heat/(duration*60)*100+'%">'+heatLabel(p.heat)+'</span>'+(p.heating?'ON':p.heat?'Resume':'OFF'),'Toggle heating '+p.side,p.heating?'hot':p.heat?'paused':'off')}${button('temp:'+i,p.temp+'°C','Temperature '+p.side)}</div>`)}</div>
@@ -169,7 +170,7 @@ function playlistBody(){
  const percent=Math.round(volume*100);
  const status=playbackFailed?failureMessage:loadingAudio?'Loading…':playing?'Now playing':voice?.index===track?'Paused':'Ready to play';
  return `<button class="handle" data-action="close" aria-label="Close player"></button>
- <div class="now"><h2>${tracks[track][0]}</h2><small>${status}</small></div>
+ <div class="now"><h2>${tracks[track]}</h2><small>${status}</small></div>
  <div class="transport">
  ${button('previous',icon('AudioPrevious',32),'Previous track')}
  ${button('music',playing?icon('AudioPause',32):'<img src="assets/figma-home-r7/dock-play.svg" width="32" height="32" alt="">',playing?'Pause music':'Play music','play-key')}
@@ -184,8 +185,8 @@ function playlistBody(){
  <div class="queue">${order.map(i=>`
  <div class="song ${i===track?'current':''}">
  <button class="track" data-action="track:${i}" aria-pressed="${i===track}">
- ${art(i)}${playing&&!loadingAudio&&i===track?'<span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>':''}${tracks[i][0]}${smart&&i===preferred()?'<span class="suggested">Suggested</span>':''}</button>
- <button data-grip="${i}" aria-label="Reorder ${tracks[i][0]} with up or down arrows">${icon('AudioGripVertical',24)}</button></div>`).join('')}</div>`}
+ ${art(i)}${playing&&!loadingAudio&&i===track?'<span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>':''}${tracks[i]}${smart&&i===preferred()?'<span class="suggested">Suggested</span>':''}</button>
+ <button data-grip="${i}" aria-label="Reorder ${tracks[i]} with up or down arrows">${icon('AudioGripVertical',24)}</button></div>`).join('')}</div>`}
  <div class="smart"><div>Auto-Select Suggested Soundscape<small>Start with a track suggested for this time of day based on your listening habits.</small></div><button role="switch" aria-label="Auto-Select Suggested Soundscape" aria-checked="${smart}" data-action="smart"><span></span></button></div>`;
 }
 let previewing=false;
@@ -193,7 +194,7 @@ function syncMusic(){
  const audible=previewing || (musicEnabled && started);
  if(!audible){
   if(playing)pauseSound();
- }else if(!playing || voice.index!==track){
+ }else if(!playing || voice?.file!==recording(track)){
   const newTrack=voice?.index!==track;
   playSound(track);
   if(!previewing && smart && manualChoice && (newTrack||!heardChoice))heardChoice={slot:period(),id:track};
@@ -203,7 +204,7 @@ function player(){
  const dock=$('#disc');
  if(!dock.firstElementChild)dock.innerHTML=button('playlist',art(track),'Music controls','record');
  const record=dock.firstElementChild;
- record.setAttribute('aria-label',tracks[track][0]+', '+(playing?'Playing':musicEnabled?'Paused':'Music off'));
+ record.setAttribute('aria-label',tracks[track]+', '+(playing?'Playing':musicEnabled?'Paused':'Music off'));
  record.setAttribute('aria-haspopup','dialog');
  record.classList.toggle('spinning',playing&&!loadingAudio);
  record.firstElementChild.className='cover c'+track;
@@ -369,14 +370,16 @@ document.addEventListener('input',({target:el})=>{
  }
  if(i===2){
   el.base??=pumps.map(p=>p.level);
-  pumps.forEach((p,j)=>p.level=Math.min(9,Math.max(0,el.base[j]+v)));
+  pumps.forEach((p,j)=>p.level=Math.min(12,Math.max(1,el.base[j]+v)));
  }else{
+  audioSide=i;
   pumps[i].level=v;
  }
  pumps.forEach((p,j)=>{
   const range=$('[data-axis="'+j+'"]'),knob=range.previousElementSibling;
-  range.value=p.level;knob.textContent=p.level;knob.style.bottom=p.level/9*100+'%';
+  range.value=p.level;knob.textContent=p.level;knob.style.bottom=levelPosition(p.level)+'%';
  });
+ if(playing && voice?.file!==recording(track))playSound(track);
 });
 document.addEventListener('change',e=>{if(e.target.dataset.axis==='2')centerBoth(e.target)});
 let last=Date.now();
