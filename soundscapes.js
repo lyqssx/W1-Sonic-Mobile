@@ -1,10 +1,15 @@
 const tracks = ['Morning','Afternoon','Evening'];
-// Use the last adjusted side. At the midpoint (9), prefer the lower recording.
-let audioSide=1;
+// Keep the current recording until both pumps settle on a recorded level.
+let recordingLevel=6;
 function recording(index){
- const level=pumps[audioSide].level;
- const sample=level<=3?1:level<=9?6:12;
- return tracks[index]+'-'+sample+'.mp3';
+ const suffix=index===1 && recordingLevel===12?'-pump':'';
+ return tracks[index]+'-'+recordingLevel+suffix+'.mp3';
+}
+function matchRecording(){
+ const level=pumps[0].level;
+ if(level!==pumps[1].level || ![1,6,12].includes(level) || level===recordingLevel)return;
+ recordingLevel=level;
+ if(playing)playSound(track);
 }
 let audio, master, voice, playing=false, track=0, volume=.42;
 const buffers=new Map();

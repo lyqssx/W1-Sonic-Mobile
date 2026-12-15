@@ -350,6 +350,7 @@ document.addEventListener('pointerdown',e=>{
  el.addEventListener('lostpointercapture',()=>{
   el.removeEventListener('pointermove',move);
   centerBoth(el);
+  matchRecording();
  },{once:true});
  move(e);
 });
@@ -372,16 +373,19 @@ document.addEventListener('input',({target:el})=>{
   el.base??=pumps.map(p=>p.level);
   pumps.forEach((p,j)=>p.level=Math.min(12,Math.max(1,el.base[j]+v)));
  }else{
-  audioSide=i;
   pumps[i].level=v;
  }
  pumps.forEach((p,j)=>{
   const range=$('[data-axis="'+j+'"]'),knob=range.previousElementSibling;
   range.value=p.level;knob.textContent=p.level;knob.style.bottom=levelPosition(p.level)+'%';
  });
- if(playing && voice?.file!==recording(track))playSound(track);
+
 });
-document.addEventListener('change',e=>{if(e.target.dataset.axis==='2')centerBoth(e.target)});
+document.addEventListener('change',({target:el})=>{
+ if(!el.matches('input[data-axis]'))return;
+ if(el.dataset.axis==='2')centerBoth(el);
+ matchRecording();
+});
 let last=Date.now();
 setInterval(()=>{
  if(!previewing&&!started&&!manualChoice&&track!==preferred())updateList();
