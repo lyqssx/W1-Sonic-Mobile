@@ -24,7 +24,7 @@ section:first-child{padding-bottom:38px}
 .pump{width:45%}.pump small{background:#240f1b;color:white;border-radius:4px;padding:0 3px}
 .product{width:90px;height:100px}.chosen img{filter:drop-shadow(0 0 4px #ff7886)}
 .row{gap:8px;width:100%;height:46px;justify-content:start;font-weight:600}
-.row span{margin-left:auto}
+button.row span{margin-left:auto}
 .chevron-right{transform:scaleX(-1);flex:none;vertical-align:middle}
 .row .chevron-right{margin-right:6px}
 .modes{display:flex;padding:4px;border-radius:23px;background:#f7f6f6;margin-top:3px}
